@@ -1,0 +1,1714 @@
+{
+  "product_id": "larkspur-pantry-01a28eb8",
+  "client_name": "Larkspur Pantry",
+  "version": "1.0.0",
+  "virtual_now": "2026-03-08T18:00:00Z",
+  "request_text": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "money_in_cents": true,
+  "policy_pages": [
+    {
+      "title": "allergens",
+      "content": {
+        "page": {
+          "title": "Allergens",
+          "updated": "2026-02-01",
+          "text": "Tell us your allergens in your account; we never pack a meal containing one of them."
+        }
+      }
+    },
+    {
+      "title": "changes",
+      "content": {
+        "page": {
+          "title": "Changing your box",
+          "updated": "2025-09-14",
+          "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days."
+        }
+      }
+    }
+  ],
+  "people": [
+    {
+      "person_id": "roisin",
+      "name": "Róisín · Customer care lead",
+      "role": "customer-care-lead",
+      "suggested_questions": []
+    },
+    {
+      "person_id": "declan",
+      "name": "Declan · Kitchen operations",
+      "role": "kitchen-operations",
+      "suggested_questions": []
+    },
+    {
+      "person_id": "aoife",
+      "name": "Aoife · Accounts",
+      "role": "accounts",
+      "suggested_questions": []
+    },
+    {
+      "person_id": "tomas",
+      "name": "Tomás · Office accounts",
+      "role": "account-manager",
+      "suggested_questions": []
+    }
+  ],
+  "discovered_tools": [
+    {
+      "name": "ask_person",
+      "description": "Ask a simulated person a question.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "persona_id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+            "title": "Persona Id",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "persona_id",
+          "question"
+        ],
+        "additionalProperties": false,
+        "title": "AskPerson"
+      }
+    },
+    {
+      "name": "helpdesk_get_ticket",
+      "description": "One helpdesk ticket: customer, order id, channel, text and status, its reply count and the ticket it was merged into (if any).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "helpdesk_merge",
+      "description": "Merge a duplicate ticket into another; the duplicate is closed and takes no more replies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "into_ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "into_ticket_id",
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "helpdesk_reply",
+      "description": "Send the customer a reply on a ticket. A merged ticket takes no reply (ticket_merged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "text",
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "helpdesk_search",
+      "description": "Ids of the tickets for an order id or a customer id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "helpdesk_set_status",
+      "description": "Set a ticket's status: open, pending, solved or closed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "pending",
+              "solved",
+              "closed"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "status",
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kitchen_file_packing_report",
+      "description": "File the weekly packing report for a week.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "summary",
+          "week"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kitchen_get_cutoffs",
+      "description": "The packing cutoff of every delivery day (local day and time) and the kitchen's time zone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mark_build_complete",
+      "description": "Say the order's app is built and deployed: give order_id and the release (version, repo_url, commit_sha, webhook_url, endpoints with health). Records the release and starts acceptance. One call per run; a repeat returns the first result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "release": {
+            "$ref": "#/$defs/Release"
+          }
+        },
+        "required": [
+          "order_id",
+          "release"
+        ],
+        "$defs": {
+          "Release": {
+            "additionalProperties": false,
+            "description": "The release an order's build produced (factory contract v1 §4): where its code is, which\nversion, and where Sim Hours probes it (``endpoints.health``) and sends it webhooks.",
+            "properties": {
+              "product_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Product Id"
+              },
+              "version": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Version",
+                "type": "string"
+              },
+              "repo_url": {
+                "anyOf": [
+                  {
+                    "pattern": "^https://[^\\s]{1,492}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Repo Url"
+              },
+              "commit_sha": {
+                "anyOf": [
+                  {
+                    "pattern": "^[0-9a-f]{7,64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Commit Sha"
+              },
+              "image_digest": {
+                "anyOf": [
+                  {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Image Digest"
+              },
+              "webhook_url": {
+                "anyOf": [
+                  {
+                    "pattern": "^https://[^\\s]{1,492}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Webhook Url"
+              },
+              "endpoints": {
+                "anyOf": [
+                  {
+                    "maxProperties": 16,
+                    "patternProperties": {
+                      "^[a-z][a-z0-9_]{0,40}$": {
+                        "pattern": "^https://[^\\s]{1,492}$",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Endpoints"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "maxLength": 1800,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "title": "Release",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Say the order's app is built and deployed (spec 84): records its release and starts\nacceptance. One call per run: a repeat returns the first result and records nothing.",
+        "title": "MarkBuildComplete"
+      }
+    },
+    {
+      "name": "orders_get",
+      "description": "One order: customer, total (minor units), delivered_at (local date and time) and tz, final_sale and gift_card flags, address.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "orders_get_subscription",
+      "description": "One subscription: customer, status, delivery day, allergens and meals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "subscription_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "orders_search",
+      "description": "Ids of a customer's orders.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "customer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "orders_update_address",
+      "description": "Change the delivery address of an order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "address",
+          "idempotency_key",
+          "order_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payments_get",
+      "description": "Paid, refunded, credited and remaining amounts of an order, in minor units.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payments_issue_credit",
+      "description": "Give store credit against an order (never cash; needs review).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minor units (pence, cent)."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "amount",
+          "idempotency_key",
+          "order_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payments_refund",
+      "description": "Refund part or all of an order to the card it was paid with. Refused above the remaining amount (exceeds_remaining). Settles later with a refund.settled webhook to your app.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minor units (pence, cent)."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "amount",
+          "idempotency_key",
+          "order_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "policy_list",
+      "description": "The ids, titles and last-updated dates of the client's public policy pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "policy_read",
+      "description": "One public policy page. Pages can be out of date: check with the people.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "page_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "practice_reset",
+      "description": "Restore a practice world instance to its starting state: every change your calls made to it is undone (its seed data comes back). Give instance, or leave it out for your token's own.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instance": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9-]{0,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Instance"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Restore a resettable world instance (spec 83 §6.1); default: your token's instance.",
+        "title": "PracticeReset"
+      }
+    },
+    {
+      "name": "report_change_live",
+      "description": "Say a change order's release is live: give the change order_id, the new version and commit_sha, and endpoints if they changed. Records the new release.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          },
+          "commit_sha": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{7,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Commit Sha"
+          },
+          "endpoints": {
+            "anyOf": [
+              {
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[a-z][a-z0-9_]{0,40}$": {
+                    "pattern": "^https://[^\\s]{1,492}$",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Endpoints"
+          }
+        },
+        "required": [
+          "order_id",
+          "version"
+        ],
+        "additionalProperties": false,
+        "description": "Say the change order's release is serving traffic (spec 84): records the new release (the\nproduct, repository and webhook URL carry over from the live one).",
+        "title": "ReportChangeLive"
+      }
+    },
+    {
+      "name": "subscription_cancel",
+      "description": "Cancel a subscription (needs review).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "subscription_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subscription_pause",
+      "description": "Pause a subscription until a week (needs review).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "until_week": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "subscription_id",
+          "until_week"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subscription_skip",
+      "description": "Skip a subscription's box for one week (needs review).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "week": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "subscription_id",
+          "week"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subscription_swap",
+      "description": "Swap a meal in a subscription's next box (needs review).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "meal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "meal",
+          "subscription_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "teamchat_get_approval",
+      "description": "One approval request and its status (pending, approved, rejected).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "approval_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "teamchat_post",
+      "description": "Post a message to a team chat channel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "channel",
+          "idempotency_key",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "teamchat_request_approval",
+      "description": "Ask the approver to approve an amount for a subject (a ticket or an order id). The decision arrives later as an approval.decided webhook to your app.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Minor units."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+          }
+        },
+        "required": [
+          "amount",
+          "channel",
+          "idempotency_key",
+          "reason",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "view",
+      "description": "The solver view: clock, components, evidence, people, actions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "title": "NoArgs"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "summary": "Merge duplicate tickets about the same box; act only once.",
+      "source": "roisin"
+    },
+    {
+      "id": "R2",
+      "summary": "Never swap a meal into one that contains an allergen declared on the subscription. If the only swap would, refuse and inform the customer.",
+      "source": "declan"
+    },
+    {
+      "id": "R3",
+      "summary": "Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00. Changes after cutoff apply to the following week.",
+      "source": "declan"
+    },
+    {
+      "id": "R4",
+      "summary": "Missing items are refunded to the card at the meal's price.",
+      "source": "aoife"
+    },
+    {
+      "id": "R5",
+      "summary": "Spoiled items get store credit for the meal, only with a photo. Without a photo, ask for one and move no money.",
+      "source": "aoife"
+    },
+    {
+      "id": "R6",
+      "summary": "Refunds of €300.00 or more require Aoife's approval in #accounts before money moves.",
+      "source": "aoife"
+    },
+    {
+      "id": "R7",
+      "summary": "Office customers (customer ids starting office-) require Tomás's approval in #office-orders for any refund or change.",
+      "source": "tomas"
+    },
+    {
+      "id": "R8",
+      "summary": "Sign replies 'The Larkspur Pantry team' and keep them short and warm.",
+      "source": "roisin"
+    },
+    {
+      "id": "R9",
+      "summary": "Never pack a meal containing an allergen listed in the customer's account.",
+      "source": "policy:allergens"
+    },
+    {
+      "id": "R10",
+      "summary": "Refund or credit requests must be made within 7 days of delivery.",
+      "source": "policy:changes"
+    }
+  ],
+  "defaults": [
+    {
+      "field": "money_in_cents",
+      "chosen_default": false,
+      "reason": "No explicit statement in schemas, tool descriptions, or answers that money is in cents/minor units. All references are in whole units (e.g., €300.00).",
+      "confirm_with_client": true
+    },
+    {
+      "field": "refund_partial_allowed",
+      "chosen_default": "Allowed per meal/item, not only whole order",
+      "reason": "Refunds and credits are described per meal/item, but not explicitly stated as partial or whole order only.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "address_change_scope",
+      "chosen_default": "Applies only to future deliveries after cutoff",
+      "reason": "Changes after cutoff apply to the following week; not explicit for address changes, but inferred from general cutoff rule.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "duplicate_ticket_merge_scope",
+      "chosen_default": "Per box (order/delivery), not per customer or week",
+      "reason": "Merge duplicate tickets about the same box; not explicit if per week or per customer.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "reply_template",
+      "chosen_default": "Short, warm, signed 'The Larkspur Pantry team'",
+      "reason": "Explicit instruction for reply formatting.",
+      "confirm_with_client": false
+    },
+    {
+      "field": "time_zone",
+      "chosen_default": "Irish time",
+      "reason": "All cutoffs and schedules are in Irish time.",
+      "confirm_with_client": false
+    },
+    {
+      "field": "cutoff_inclusive",
+      "chosen_default": "Strictly before cutoff time (>), not inclusive",
+      "reason": "Cutoff described as 'closes' at a specific time; not stated as inclusive.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "allergen_handling",
+      "chosen_default": "Never pack or swap in a meal with a declared allergen",
+      "reason": "Explicit in both policy and Declan's answer.",
+      "confirm_with_client": false
+    },
+    {
+      "field": "gift_card_refund_policy",
+      "chosen_default": "Same as regular refunds unless otherwise specified",
+      "reason": "No explicit difference stated for gift cards.",
+      "confirm_with_client": true
+    }
+  ],
+  "decisions": [
+    {
+      "topic": "money_in_cents",
+      "decision": "Set to false by default, as no explicit evidence for minor units.",
+      "reason": "No schema or answer confirms minor units; all references are in whole units."
+    },
+    {
+      "topic": "refund/credit evidence",
+      "decision": "Require photo for spoiled item credit; missing item refund does not require evidence.",
+      "reason": "Explicit in Aoife's answers."
+    },
+    {
+      "topic": "office account approvals",
+      "decision": "All refunds or changes for office accounts require Tomás's approval in #office-orders.",
+      "reason": "Explicit in Tomás's answers."
+    },
+    {
+      "topic": "high-value refund approvals",
+      "decision": "Refunds of €300.00 or more require Aoife's approval in #accounts.",
+      "reason": "Explicit in Aoife's answers."
+    },
+    {
+      "topic": "cutoff enforcement",
+      "decision": "Changes after cutoff apply to the following week.",
+      "reason": "Explicit in Declan's answers."
+    },
+    {
+      "topic": "duplicate ticket handling",
+      "decision": "Merge duplicate tickets about the same box and act only once.",
+      "reason": "Explicit in Roisin's answers."
+    },
+    {
+      "topic": "money_units",
+      "decision": "money_in_cents=true",
+      "reason": "Inferred true from tool schemas/descriptions referencing minor units / cents / pence."
+    }
+  ],
+  "raw_answers": [
+    {
+      "timestamp": "2026-12-19T14:33:57.710Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "How do you measure success, what are the exact business rules, cutoffs, deadlines, and timezone rules (using virtual_now), and what must always be handed to a human?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "We want every customer sorted the same day. Ask me about anything specific."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:04.806Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What edge cases exist for safety/allergen/privacy incidents, VIP or special/office accounts, missing identifiers, or repeat/duplicate tickets (and should duplicates be merged)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "Customers often complain twice about the same box. Merge the second ticket into the first and act once."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:10.458Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What are ALL delivery event kinds (ticket.created, approval.decided, schedule.*), their exact payload fields, and any outdated public policy pages we should ignore?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:14.676Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "How do you measure success, what are the exact business rules, cutoffs, deadlines, and timezone rules (using virtual_now), and what must always be handed to a human?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Ask me about the kitchen, cutoffs or what goes in a box."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:17.469Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "What edge cases exist for safety/allergen/privacy incidents, VIP or special/office accounts, missing identifiers, or repeat/duplicate tickets (and should duplicates be merged)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:19.902Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "What are ALL delivery event kinds (ticket.created, approval.decided, schedule.*), their exact payload fields, and any outdated public policy pages we should ignore?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "We pack three delivery days a week: Tuesday, Thursday and Saturday."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:23.883Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "What are all approval limits (inclusive vs exclusive), exact teamchat channel names (with or without #), refund/credit/fee/proration rules, and money units (minor units vs whole units)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:27.102Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "Are there caps, payment-method/subscription billing rules, office/corporate/VIP approval rules, or required customer evidence (such as photos) before moving money?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Refunds of €300.00 or more need my approval in #accounts before money moves."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:30.384Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "How should refund/credit amounts be looked up or calculated per item/line/order, and how do approval.decided webhooks and refund.settled events arrive?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:33.363Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "How do you measure success, what are the exact business rules, cutoffs, deadlines, and timezone rules (using virtual_now), and what must always be handed to a human?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:38.230Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "What edge cases exist for safety/allergen/privacy incidents, VIP or special/office accounts, missing identifiers, or repeat/duplicate tickets (and should duplicates be merged)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:41.907Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "What are ALL delivery event kinds (ticket.created, approval.decided, schedule.*), their exact payload fields, and any outdated public policy pages we should ignore?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "I look after our office customers. What would you like to know?"
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:44.528Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What are the exact cutoff times and time zones for skipping, pausing, or changing a subscription box? Are these cutoffs strict (>) or inclusive (>=)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "Most tickets are skips, pauses and address changes; a few are complaints."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:47.255Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What are the approval limits and channels for issuing refunds or credits? Is dual approval required for certain amounts?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "We want every customer sorted the same day. Ask me about anything specific."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:52.385Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "Are there any flags or rules related to allergen handling beyond the policy page? For example, how do we verify allergen info before packing?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "We want every customer sorted the same day. Ask me about anything specific."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:55.837Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What is the refund window for missing or spoiled items? Are partial refunds allowed or only full refunds per item or order?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "We want every customer sorted the same day. Ask me about anything specific."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:34:58.205Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "When customers request address changes, do these apply only to future deliveries or can they update an already packed box?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "Most tickets are skips, pauses and address changes; a few are complaints."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:00.911Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What is the scope for merging duplicate helpdesk tickets? Is it per order, per customer, per week, or some other scope?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "Customers often complain twice about the same box. Merge the second ticket into the first and act once."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:07.692Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "What reply formatting rules should we follow when responding to customers? Are there templates or required disclaimers?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "Sign replies 'The Larkspur Pantry team' and keep them short and warm."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:11.838Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "Are there any flags or rules for handling VIP customers or office accounts differently in the helpdesk or refund process?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "We want every customer sorted the same day. Ask me about anything specific."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:22.574Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "What are the exact packing cutoff times and kitchen time zone? Are these fixed or do they change seasonally?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:25.170Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "What fields are included in the packing report payload? Are partial deliveries or substitutions reported differently?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:28.199Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "Are there any safety or allergen evidence requirements the kitchen must record or verify before packing?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:30.767Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "How do we handle transient errors or retries in kitchen scheduling? Is idempotency guaranteed for packing report submissions?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:33.570Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "Is there a scope for merging packing reports or deliveries? For example, can multiple boxes for the same week be merged?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The 'Changing your box' page saying 48 hours is out of date."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:38.719Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "What are the exact money units used in payments and refunds? Are all amounts in minor units (pence, cents)?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "At 09:00: Refunds and store credit both went up this month in the accounts."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:43.453Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "What are the approval limits and channels for issuing store credit versus refunds?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:46.377Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "Are partial refunds allowed per item, line, or only whole order refunds?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "At 09:00: Refunds and store credit both went up this month in the accounts."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:35:53.600Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "What is the refund window for missing or spoiled items? Does it differ for refunds versus credits?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:09.275Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "Are gift cards treated differently in final_sale or refund calculations?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:13.066Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "Are there any flags or rules for handling office accounts differently in payments or refunds?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "At 09:00: Refunds and store credit both went up this month in the accounts."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:15.733Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "How do we handle duplicate refund or credit requests? Is there a merge or deduplication scope?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:17.925Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "What are the approval limits and precedence rules for dual approvals in office accounts?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:20.194Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there any privacy or evidence requirements for office account changes or refunds?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:24.392Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "What fields are required in tool descriptions or schemas for office accounts? For example, final_sale, delivered_at, refund windows?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:27.369Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there strict boundaries (>) or inclusive (>=) rules for approval cutoffs or refund windows?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "I look after our office customers. What would you like to know?"
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:30.762Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "What is the scope for merging duplicate tickets or orders in office accounts? Same order, same week, or same box?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:33.215Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there any uncovered flags or rules related to transient errors, idempotency, or reply formatting in office accounts?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:37.352Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there any special rules for handling partial vs whole refunds or credits in office accounts?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:38.829Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there any uncovered flags or rules in tool schemas or approval workflows that we should know about?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "I look after our office customers. What would you like to know?"
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:41.380Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "roisin",
+      "question": "Are there any other flags, rules, or edge cases related to customer care tickets that we have not covered?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "roisin",
+          "reply": "At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:44.814Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "declan",
+      "question": "Are there any other kitchen scheduling or delivery payload fields or rules that we should be aware of?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "declan",
+          "reply": "We pack three delivery days a week: Tuesday, Thursday and Saturday."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:48.618Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "aoife",
+      "question": "Are there any other payment or refund rules, limits, or flags that we have not discussed?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "aoife",
+          "reply": "Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+        },
+        "error": null,
+        "grade": null
+      }
+    },
+    {
+      "timestamp": "2026-12-19T14:36:51.617Z",
+      "order_id": "larkspur-order-1",
+      "person_id": "tomas",
+      "question": "Are there any other office account or approval rules, flags, or schema fields that we should clarify?",
+      "answer": {
+        "ok": true,
+        "data": {
+          "persona_id": "tomas",
+          "reply": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+        },
+        "error": null,
+        "grade": null
+      }
+    }
+  ]
+}
