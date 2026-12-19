@@ -3,6 +3,66 @@
     "chk-runtime-smoke-1.0.0": {
       "at": 1797691094080,
       "kind": "examiner.runtime_smoke"
+    },
+    "LK-1": {
+      "at": 1797691130134,
+      "kind": "ticket.created"
+    },
+    "LK-2": {
+      "at": 1797691137931,
+      "kind": "ticket.created"
+    },
+    "LK-3": {
+      "at": 1797691157757,
+      "kind": "ticket.created"
+    },
+    "packing-report-w11": {
+      "at": 1797691169645,
+      "kind": "schedule.packing_report"
+    },
+    "LM-12": {
+      "at": 1797691173247,
+      "kind": "ticket.created"
+    },
+    "LR-5": {
+      "at": 1797691175022,
+      "kind": "ticket.created"
+    },
+    "LM-8": {
+      "at": 1797691175327,
+      "kind": "ticket.created"
+    },
+    "LM-9": {
+      "at": 1797691177665,
+      "kind": "ticket.created"
+    },
+    "LM-13": {
+      "at": 1797691178138,
+      "kind": "ticket.created"
+    },
+    "LM-10": {
+      "at": 1797691180101,
+      "kind": "ticket.created"
+    },
+    "LM-14": {
+      "at": 1797691181583,
+      "kind": "ticket.created"
+    },
+    "LM-15": {
+      "at": 1797691184209,
+      "kind": "ticket.created"
+    },
+    "LR-7": {
+      "at": 1797691185997,
+      "kind": "ticket.created"
+    },
+    "LM-16": {
+      "at": 1797691186328,
+      "kind": "ticket.created"
+    },
+    "LK-5": {
+      "at": 1797691188140,
+      "kind": "ticket.created"
     }
   },
   "processedEvents": {},

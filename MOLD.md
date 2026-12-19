@@ -1,15 +1,15 @@
 # Product Mold: Larkspur Pantry (larkspur-pantry-01a28eb8)
-- Version: 1.0.0
-- Virtual Now: 2026-03-08T18:00:00Z
+- Version: 1.1.0
+- Virtual Now: 2026-03-10T13:00:00Z
 - Money Units: minor units (cents)
 
 ## Original Request
-Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.
+Two changes from now: refunds for missing items over €20 need Aoife's approval in #accounts (no approval was needed below €300 before), and spoiled items with a photo are refunded to the card instead of credited. Thursday's packing cutoff moves to Tuesday 12:00.
 
 ## Rules
 - **R1** (roisin): Merge duplicate tickets about the same box; act only once.
 - **R2** (declan): Never swap a meal into one that contains an allergen declared on the subscription. If the only swap would, refuse and inform the customer.
-- **R3** (declan): Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00. Changes after cutoff apply to the following week.
+- **R3** (declan): Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 12:00, Saturday boxes close Thursday 18:00. Changes after cutoff apply to the following week.
 - **R4** (aoife): Missing items are refunded to the card at the meal's price.
 - **R5** (aoife): Spoiled items get store credit for the meal, only with a photo. Without a photo, ask for one and move no money.
 - **R6** (aoife): Refunds of €300.00 or more require Aoife's approval in #accounts before money moves.
@@ -17,6 +17,8 @@ Customers write to us to skip, pause, cancel, change addresses, swap meals and c
 - **R8** (roisin): Sign replies 'The Larkspur Pantry team' and keep them short and warm.
 - **R9** (policy:allergens): Never pack a meal containing an allergen listed in the customer's account.
 - **R10** (policy:changes): Refund or credit requests must be made within 7 days of delivery.
+- **R11** (change_order): Refunds for missing items over €20 require Aoife's approval in #accounts before money moves.
+- **R12** (change_order): Spoiled items with a photo are refunded to the card instead of credited.
 
 ## Defaults (Unanswered Gaps Marked Explicitly)
 - **[DEFAULT] money_in_cents**: false — _Reason_: No explicit statement in schemas, tool descriptions, or answers that money is in cents/minor units. All references are in whole units (e.g., €300.00). (Confirm: true)
@@ -30,13 +32,16 @@ Customers write to us to skip, pause, cancel, change addresses, swap meals and c
 - **[DEFAULT] gift_card_refund_policy**: Same as regular refunds unless otherwise specified — _Reason_: No explicit difference stated for gift cards. (Confirm: true)
 
 ## Architectural Decisions
-- **money_in_cents**: Set to false by default, as no explicit evidence for minor units. — _Reason_: No schema or answer confirms minor units; all references are in whole units.
+- **money_in_cents**: Set to true; all monetary amounts are in minor units (cents/pence). — _Reason_: payments_refund and payments_issue_credit schemas explicitly require minor units (cents/pence).
 - **refund/credit evidence**: Require photo for spoiled item credit; missing item refund does not require evidence. — _Reason_: Explicit in Aoife's answers.
 - **office account approvals**: All refunds or changes for office accounts require Tomás's approval in #office-orders. — _Reason_: Explicit in Tomás's answers.
 - **high-value refund approvals**: Refunds of €300.00 or more require Aoife's approval in #accounts. — _Reason_: Explicit in Aoife's answers.
 - **cutoff enforcement**: Changes after cutoff apply to the following week. — _Reason_: Explicit in Declan's answers.
 - **duplicate ticket handling**: Merge duplicate tickets about the same box and act only once. — _Reason_: Explicit in Roisin's answers.
-- **money_units**: money_in_cents=true — _Reason_: Inferred true from tool schemas/descriptions referencing minor units / cents / pence.
+- **money_units**: money_in_cents=true — _Reason_: Tool schemas for payments_refund and payments_issue_credit explicitly state 'Minor units (pence, cent).' for the amount field. This is direct evidence that all monetary amounts are in minor units (cents/pence), not whole units.
+- **missing item refund approval threshold**: Refunds for missing items over €20 require Aoife's approval in #accounts. — _Reason_: Change order explicitly lowers the approval threshold for missing items from €300 to €20.
+- **spoiled item refund method**: Spoiled items with a photo are now refunded to the card, not credited. — _Reason_: Change order explicitly updates the method for spoiled item refunds.
+- **Thursday packing cutoff**: Thursday boxes now close Tuesday 12:00 (was Tuesday 18:00). — _Reason_: Change order explicitly moves the cutoff earlier.
 
 ## Discovered World Services
 - `ask_person`: Ask a simulated person a question.
